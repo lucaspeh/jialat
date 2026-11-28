@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="jialat-build" content="33"><meta charset="utf-8">
+<html lang="en"><head><meta name="jialat-build" content="34"><meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="jialat-room-wars-build" content="33">
+<meta name="jialat-room-wars-build" content="34">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="description" content="Three mini-games. Five pairs. One room-picking order. Hosts set up the game; players join with the shared invite.">
@@ -659,8 +659,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <header class="site-navigation site-utility"><a id="site-menu" href="../">← MAIN MENU</a><img class="page-wordmark" src="../assets/jialat-wordmark.png?v=brand-1" alt="JIALAT" width="800" height="208" decoding="async"></header>
 <main id="app"></main>
 <script src="../assets/motion.js?v=4.1"></script>
-<script src="../assets/ui.js?v=33"></script>
-<script src="../assets/reliability.js?v=33"></script>
+<script src="../assets/ui.js?v=34"></script>
+<script src="../assets/reliability.js?v=34"></script>
 <script src="../assets/roomwars-journey.js?v=3"></script>
 <script>
 
@@ -724,6 +724,7 @@ var LOGO="data:image/webp;base64,UklGRhZnAABXRUJQVlA4WAoAAAAQAAAABwIATwEAQUxQSG0
 var G={tap:{n:"Tap Rush",d:"Tap as many times as you can in 10 seconds. Timer starts on your first tap.",hi:true,f:function(v){return v+" taps"}},
 react:{n:"Quick Draw",d:"Wait for the screen to turn green, then tap as fast as you can. Tapping early restarts the wait.",hi:false,f:function(v){return Math.round(v)+" ms"}},
 stop:{n:"Stop at 10.00",d:"A timer runs and then hides. Tap when you think exactly 10.00 seconds has passed. Closest wins.",hi:false,f:function(v){return v.toFixed(3)+"s off"}}};
+var pickRelayClock=null;
 var S={names:null,round:"0",roundNo:1,reveal:false,revealPlan:null,revealChangedAt:0,pick:null,pickSession:null,pickSessionAt:0,pickClosed:false,roomResult:null,tb:null,tbs:{},tbh:{},tieAt:0,rooms:["Room 1","Room 2","Room 3","Room 4","Room 5"],claims:{},claimWrites:{},scoreWrites:{},sc:{tap:{},react:{},stop:{}}},A=document.getElementById("app"),tm=null,code="",host=false,me=null,on=false,fl=false,es=null,view="",skip=false,pt=null,DUR=[300,240,180,180,0];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var SP={trophy:["YYYYYYYYY","Y.YYYYY.Y","Y.YYYYY.Y",".YYYYYYY.","..YYYYY..","...YYY...","....Y....","...YYY...","..YYYYY.."],
@@ -768,7 +769,7 @@ function namesFromInvite(raw){
  if(raw.charAt(0)==='n')return raw.slice(1).split(',').map(function(n){return decodeURIComponent(n)});
  return JSON.parse(decodeURIComponent(raw));
 }
-function link(){var u=new URL(location.href);u.hash="";u.search='?v=33';
+function link(){var u=new URL(location.href);u.hash="";u.search='?v=34';
  return u.toString()+"#"+code+(S.names?"~"+namesForInvite(S.names):"")}
 function I(x,a,b){return typeof x=="number"&&x%1===0&&x>=a&&x<=b}
 function F(x){return typeof x=="number"&&isFinite(x)}
@@ -894,7 +895,7 @@ function apply(m){
    if(!S.pick){if(S.pickSession||revealRunning())return;showSharedPhase()}
    S.roomResult=null;clearRoomResult()
   }
-  S.pick={order:m.order.slice(),i:m.i,rem:m.rem,paused:m.paused===true,at:at};
+  S.pick={order:m.order.slice(),i:m.i,rem:m.rem,paused:m.paused===true,at:at,clockAt:F(m.clockAt)?m.clockAt:null};
  }
  else if(t=="pickend"){
   if(S.pickClosed||!selectionMessageMatches(m)||selectionNeedsReview()||S.pick&&F(m.at)&&m.at<S.pick.at)return;
@@ -971,7 +972,7 @@ function apply(m){
 var rt=null,RV=["home","wait","who","final","picking","complete"];
 function rq(){if(rt)return;rt=setTimeout(function(){rt=null;if(view=="home"&&host&&document.activeElement&&["mg","mp","mv","bc"].indexOf(document.activeElement.id)>=0)return;if(RV.indexOf(view)>=0)render()},80)}
 var out=[],posting=false,postRetry=null,postRetryAt=0,postFailures=0,pollTimer=null,polling=false,pollTask=null,pollOk=false,cursor="",seen={},seenOrder=[],postFailed=false,postError="";
-var roomHostTab=null,wantedRoomHost=false,roomFilesMatch=!!(window.JialatUI&&JialatUI.build==='33'&&JialatUI.relayRevision==='3'&&typeof stageIndicator==='function');
+var roomHostTab=null,wantedRoomHost=false,roomFilesMatch=!!(window.JialatUI&&JialatUI.build==='34'&&JialatUI.relayRevision==='3'&&typeof stageIndicator==='function');
 var setupDraft=null,roomHostDenied=false,roomHostProblem='',roomLeaving=false,heldOut=[],queuePaused=false;
 function reloadRoom(event){event.preventDefault();location.reload()}
 function roomHostActive(){return !!(host&&roomHostTab&&roomHostTab.active)}
@@ -1066,6 +1067,7 @@ function send(m,playerResult){
  m.mid=Date.now().toString(36)+Math.random().toString(36).slice(2,9);
  if(roundMessage(m.t))m.round=S.round;if(m.t=="reset"){m.round=m.mid;m.roundNo=S.roundNo+1}
  m.at=Date.now();
+ if(m.t==="pick"&&pickRelayClock)m.clockAt=relayPickNow();
  if(m.t==="reveal"&&m.on===true){m.start=m.at+REVEAL_DELAY;m.signature=competitionSignature()}
  if(m.t==="tb"&&m.pairs===null&&!m.cancel&&S.tb&&tieFinished(S.tb))m.totals=tieTotals(S.tb);
  if(m.t==="claim"&&I(m.r,0,4)&&(m.c===null||I(m.c,0,4))){
@@ -1078,14 +1080,21 @@ async function post(){
  if(posting||!out.length||queuePaused||roomHostBlocked()||(!playerQueueMessage(out[0])&&!roomHostActive())||Date.now()<postRetryAt||navigator.onLine===false)return;
  if(relayWait()>0){postFailed=true;postError=relayWaitLabel();postRetryAt=Date.now()+relayWait();clearTimeout(postRetry);postRetry=relayLater(post,relayWait());stat();return}
  posting=true;var m=out[0],ctrl=new AbortController(),limit=setTimeout(function(){ctrl.abort()},8000);
- try{var wire=Object.assign({},m);delete wire._rwPlayer;var r=await relayFetch(BASE+"rw-"+code,{method:"POST",body:JSON.stringify(wire),signal:ctrl.signal});if(!r.ok)throw await relayResponseError(r);
+ try{var wire=Object.assign({},m);delete wire._rwPlayer;
+  if(wire.t==="pick"&&!F(wire.clockAt)&&pickRelayClock)wire.clockAt=relayPickNow()-(Date.now()-wire.at);
+  var r=await relayFetch(BASE+"rw-"+code,{method:"POST",body:JSON.stringify(wire),signal:ctrl.signal});if(!r.ok)throw await relayResponseError(r);
   out=out.filter(function(x){return x.mid!==m.mid});remember();postFailed=false;postError="";postRetryAt=0;postFailures=0;clearTimeout(postRetry);postRetry=null;
  }catch(e){if(!e.status)await poll(true);if(!out.some(function(x){return x.mid===m.mid})){postFailed=false;postError='';postFailures=0;postRetryAt=0;return}postFailed=true;postFailures++;var delay=e.status===429?Math.max(1,relayWait()):relayRetryDelay(postFailures);postRetryAt=Date.now()+delay;
   postError=e.status===429?relayWaitLabel():e.status?"Relay HTTP "+e.status:"Network request failed";
   clearTimeout(postRetry);postRetry=relayLater(post,delay)}
  finally{clearTimeout(limit);posting=false;stat();if(out.length&&!postRetry)post()}}
 function incoming(d){
- if(!d||d.event!="message")return;
+ if(!d)return;
+ if(d.event==="open"&&F(d.time)&&d.time>0){
+  // Only a live stream-open timestamp is suitable. History may be minutes old.
+  pickRelayClock={at:Math.max(d.time*1000,pickRelayClock?relayPickNow():0),mono:performance.now()};
+ }
+ if(d.event!="message")return;
  if(d.id)cursor=d.id;
  try{var m=JSON.parse(d.message);
   if(m.mid&&out.some(function(x){return x.mid===m.mid})){out=out.filter(function(x){return x.mid!==m.mid});remember();clearTimeout(postRetry);postRetry=null;postRetryAt=0;postFailures=0;postFailed=false;postError='';stat()}
@@ -1273,19 +1282,27 @@ function individualScores(){
  }).join("")
 }
 function order(){return pairStandings().map(function(x){return x.c})}
-function left(){var k=S.pick;if(!k)return 0;return k.paused?k.rem:Math.max(0,k.rem-(Date.now()-k.at))}
+function relayPickNow(){return pickRelayClock.at+performance.now()-pickRelayClock.mono}
+function left(){
+ var k=S.pick;
+ if(!k)return 0;
+ if(k.paused)return k.rem;
+ if(!host&&(!pickRelayClock||!F(k.clockAt)))return null;
+ var elapsed=host?Date.now()-k.at:relayPickNow()-k.clockAt;
+ return Math.max(0,k.rem-Math.max(0,elapsed))
+}
 function fmt(ms){var t=Math.ceil(ms/1000);return Math.floor(t/60)+":"+("0"+t%60).slice(-2)}
 function pk(o){send({t:"pick",order:S.pick.order,i:o.i,rem:o.rem,paused:!!o.paused})}
 function tick(){var k=S.pick,e=document.getElementById("cd");if(!k||!e){clearInterval(pt);return}
- var l=left(),display=fmt(l),previous=e.textContent;
- if(l<=0&&!k.paused){var u=k.i+":"+k.at+":"+k.rem;if(u!=upKey){upKey=u;chime([784,988,1175]);if(previous)window.JialatMotion?.play(e,'count')}}
+ var l=left(),known=l!==null,display=known?fmt(l):"—",previous=e.textContent;
+ if(known&&l<=0&&!k.paused){var u=k.i+":"+k.at+":"+k.rem;if(u!=upKey){upKey=u;chime([784,988,1175]);if(previous)window.JialatMotion?.play(e,'count')}}
  if(previous!==display){
   e.textContent=display;
-  if(previous&&!k.paused&&l>0&&l<=5000)window.JialatMotion?.play(e,'count')
+  if(previous&&known&&!k.paused&&l>0&&l<=5000)window.JialatMotion?.play(e,'count')
  }
- e.style.color=l<30000?"#e5484d":"";
- var hb=document.getElementById("hpb");if(hb){hb.style.width=Math.min(100,l/(DUR[k.i]*10))+"%";hb.style.background=l<30000?"#a8262c":""}
- var caption=k.paused?"⏸ Paused":(l<=0?"Time’s up!":""),cs=document.getElementById("cs");if(cs.textContent!==caption)cs.textContent=caption}
+ e.style.color=known&&l<30000?"#e5484d":"";
+ var hb=document.getElementById("hpb");if(hb){hb.style.width=known?Math.min(100,l/(DUR[k.i]*10))+"%":"0%";hb.style.background=known&&l<30000?"#a8262c":""}
+ var caption=!known?"Countdown unavailable until a synced update arrives.":k.paused?"⏸ Paused":(l<=0?"Time’s up!":""),cs=document.getElementById("cs");if(cs.textContent!==caption)cs.textContent=caption}
 function picking(){
  var previousClaims=A.dataset.motionView==="picking"?A.querySelectorAll("[data-room-claim]"):[];
  var focus=document.activeElement;
@@ -1673,5 +1690,5 @@ if(code&&roomFilesMatch){host=ls("rwh-"+code)=="1";var m=ls("rwm-"+code);me=m===
  if(host){acquireRoomHost()}else{restorePending();connect();post()}}
 ['click','pointerdown','keydown'].forEach(function(type){A.addEventListener(type,function(event){if(roomHostBlocked()&&event.target.closest('button,input,select,textarea,[role="button"]')){event.preventDefault();event.stopImmediatePropagation()}},true)});
 var bootReload=document.querySelector('#site-boot .boot-actions a');if(bootReload)bootReload.onclick=reloadRoom;
-if(roomFilesMatch){render();JialatUI.ready()}else{var title=document.getElementById('boot-title'),message=document.getElementById('boot-message');if(title)title.textContent='Some files need updating';if(message)message.textContent='Reload this page from the JIALAT site to load the matching files for Build 33 · relay 3.';}
+if(roomFilesMatch){render();JialatUI.ready()}else{var title=document.getElementById('boot-title'),message=document.getElementById('boot-message');if(title)title.textContent='Some files need updating';if(message)message.textContent='Reload this page from the JIALAT site to load the matching files for Build 34 · relay 3.';}
 </script></body></html>
