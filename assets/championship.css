@@ -606,8 +606,26 @@
 [data-page="scoreboard"].tv #msg.timer-view #tvClock[hidden] { display:none; }
 [data-page="scoreboard"].tv #msg.timer-view.ended:not([data-play-kind="countdown"]) { --signal:#91dfbc; }
 [data-page="scoreboard"].tv #msg.timer-view.ended:not([data-play-kind="countdown"]) #tvClockPhase { color:var(--signal); }
-[data-page="scoreboard"].tv #msg.timer-view.ended:not([data-play-kind="countdown"]) .turn-display { order:1; }
-[data-page="scoreboard"].tv #msg.timer-view .turn-rules { order:3; }
+[data-page="scoreboard"].tv #msg.timer-view.ended .turn-display { order:1; }
+[data-page="scoreboard"].tv #msg.timer-view :is(.turn-rules,.turn-next) { order:3; }
+[data-page="scoreboard"].tv #msg.timer-view :is(.turn-rules,.turn-next,.tv-clock-track)[hidden] { display:none; }
+.turn-next {
+  width:min(100%,76vw);
+  padding:clamp(8px,1.4vh,30px) 0 0;
+  border-top:1px solid #594723;
+}
+.turn-next h2 {
+  margin:0;
+  color:#dfbc7b;
+  font-size:calc(clamp(13px,1.8vh,38px) * var(--display-text-scale));
+  letter-spacing:.12em;
+}
+.turn-next p {
+  margin:.3em 0 0;
+  color:#fff0d6;
+  font-size:calc(clamp(18px,3vh,64px) * var(--display-text-scale));
+  line-height:1.2;
+}
 .show-results { order:2; }
 .show-results li { border-color:#8bd5ae; padding:.65em clamp(14px,2vw,48px); }
 .show-results .turn-saved {
