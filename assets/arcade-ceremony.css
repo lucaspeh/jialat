@@ -15,7 +15,6 @@
 
 /* Scoreboard: anticipation, followed by the two spotlights and closing honours. */
 [data-page="scoreboard"].tv #msg.sealed,
-[data-page="scoreboard"].tv #msg.championship-end,
 [data-page="scoreboard"].tv #msg.spotlight,
 [data-page="scoreboard"].tv #msg.spotlight.champion {
   background:#0a0a0a;
@@ -45,10 +44,12 @@
   font-size:calc(clamp(14px,2.5vh,51px) * var(--display-text-scale));
 }
 [data-page="scoreboard"].tv #bd.reveal-board {
-  background:radial-gradient(ellipse at 50% 0%,#1c1710,#0a0a0a 60%);
+  background:linear-gradient(#0a0a0a,transparent 7%),
+    radial-gradient(ellipse at 50% 0%,#1c1710,#0a0a0a 60%);
 }
 [data-page="scoreboard"].tv #bd.reveal-intro {
-  background:radial-gradient(ellipse at 50% 3%,#211911,#0a0a0a 56%);
+  background:linear-gradient(#0a0a0a,transparent 7%),
+    radial-gradient(ellipse at 50% 3%,#211911,#0a0a0a 56%);
 }
 [data-page="scoreboard"].tv #bd.reveal-intro #th {
   color:#ffe3a2;
@@ -74,8 +75,10 @@
 }
 .spot-rank::before,.spot-rank::after { content:none; }
 .spot-prize { border:0; }
-.closing-championship.arcade-ceremony {
-  background:radial-gradient(ellipse at 34% 54%,#b8954820,transparent 65%);
+/* Let the glow finish on the stage, beyond the edge of the content grid. */
+[data-page="scoreboard"].tv #msg.championship-end {
+  background:radial-gradient(ellipse 38% 46% at 38% 52%,
+    #251e12, #18140f 46%, #0a0a0a 100%);
 }
 [data-page="scoreboard"].tv #championshipTitle {
   color:var(--ceremony-gold);
