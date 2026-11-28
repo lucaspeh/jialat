@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="jialat-build" content="36"><meta name="jialat-scoreboard-build" content="36"><meta charset="utf-8"><meta name="robots" content="noindex">
+<html lang="en"><head><meta name="jialat-build" content="37"><meta name="jialat-scoreboard-build" content="37"><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="description" content="Nine Christmas games. One overall champion. S$18 for the winner. Choose the host controls or the TV display.">
@@ -1647,13 +1647,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <i id="dot" class="dot"></i>
 <span id="sync" role="status" aria-live="polite"></span>
 <button class="tv-sound-start" id="tvAudioStart" onclick="enableTvSound()" hidden>Turn on sound</button>
-<details id="tvAudio"><summary id="tvControlSummary">Sound off</summary><div class="display-controls-panel"><button type="button" data-fullscreen>Full screen</button><p data-display-note role="status"></p><button id="tvAudioToggle" onclick="toggleTvSound()">Turn on TV sound</button><button id="tvSoundTest" onclick="previewTvCue('test')">Test sound</button><details id="tvAudioTests"><summary>Test tones</summary><div class="tone-tests"><small>Audio plays from this screen.</small><button onclick="previewTvCue('end')">Timer · Time’s up</button><button onclick="previewTvCue('happy')">2–6 · Happy</button><button onclick="previewTvCue('organiser')">7–9 · Oh no!</button><button onclick="previewTvCue('champion')">1st · Champion</button><button onclick="previewTvCue('cheeky')">10th · Cheeky</button></div></details><a href="../">← MAIN MENU</a></div></details>
+<details id="tvAudio"><summary id="tvControlSummary">Sound off</summary><div class="display-controls-panel"><button type="button" data-fullscreen>Full screen</button><p data-display-note role="status"></p><button id="tvAudioToggle" onclick="toggleTvSound()">Turn on TV sound</button><button id="tvSoundTest" onclick="previewTvCue('test')">Test sound</button><details id="tvAudioTests"><summary>Test tones</summary><div class="tone-tests"><small>Audio plays from this screen.</small><button onclick="previewTvCue('count')">Timer · Countdown</button><button onclick="previewTvCue('go')">Timer · GO</button><button onclick="previewTvCue('end')">Timer · Time’s up</button><button onclick="previewTvCue('happy')">2–6 · Happy</button><button onclick="previewTvCue('organiser')">7–9 · Oh no!</button><button onclick="previewTvCue('champion')">1st · Champion</button><button onclick="previewTvCue('cheeky')">10th · Cheeky</button></div></details><a href="../">← MAIN MENU</a></div></details>
 <img class="tv-wordmark" src="../assets/jialat-wordmark.png?v=brand-1" alt="JIALAT" width="800" height="208" decoding="async">
 <main id="H"></main>
 <div id="T"><div id="msg"></div><section id="bd" aria-labelledby="th"><div class="board-head"><div><h1 id="th" tabindex="-1"></h1><p id="boardHint"></p></div><button class="tv-return" id="backToClosing" type="button" hidden>Championship summary</button></div><div id="ban" aria-live="polite"></div><div id="rows"></div><div id="lg"><span style="color:var(--l)">1ST · S$18 CASH PRIZE</span><span>2–6 SAFE</span><span>7–9 NEXT YEAR’S ORGANISERS</span><span>10TH · THE JIALAT TROPHY</span></div></section></div>
 <script src="../assets/motion.js?v=4.1"></script>
-<script src="../assets/ui.js?v=36"></script>
-<script src="../assets/reliability.js?v=36"></script>
+<script src="../assets/ui.js?v=37"></script>
+<script src="../assets/reliability.js?v=37"></script>
+<script src="../assets/audio-output.js?v=1"></script>
 <script>
 
 // Connection state is shared by the three apps on this browser. No game data is stored here.
@@ -1851,7 +1852,7 @@ function requestBoardControl(takeover=false){
  if(ROLE!=='host'||localHostBlocked)return;boardTakeover=takeover;boardAuthorized=false;boardNonce=boardToken();clearTimeout(boardProbeTimer);
  if(!streamOpen){conn();return}
  status('','Checking TV host control…');boardControl('host',{host:hostIdentity,nonce:boardNonce,target:boardTV,takeover});
- boardProbeTimer=setTimeout(()=>{if(!boardAuthorized&&ROLE==='host')status('bad','TV not responding. Check both screens show Build 36. Your changes are saved here.')},20000);
+ boardProbeTimer=setTimeout(()=>{if(!boardAuthorized&&ROLE==='host')status('bad','TV not responding. Check both screens show Build 37. Your changes are saved here.')},20000);
 }
 function announceBoardDisplay(){
  if(!displayAnnouncementPending||!streamOpen||document.hidden)return;
@@ -1923,7 +1924,7 @@ function poll(confirmPending=false){if(pollTask)return confirmPending===true?pol
 // Later relay timestamps also work when the same TV reconnects without a new handshake.
 let liveRevealStream=false;
 function conn(){
- if(!window.JialatUI||JialatUI.build!=='36'||!ROLE||ROLE==='host'&&localHostBlocked)return;
+ if(!window.JialatUI||JialatUI.build!=='37'||!ROLE||ROLE==='host'&&localHostBlocked)return;
  if(relayWait()>0){if(stream)stream.close();streamOpen=false;clearInterval(pollTimer);pollTimer=relayLater(()=>{pollTimer=null;conn()},relayWait());status('bad',relayWaitLabel());return}
  status('','Connecting…');if(stream)stream.close();streamOpen=false;boardAuthorized=false;boardControlSince=0;boardNonce='';
  try{stream=JialatUI.relayStream(URL_+'/sse?since='+encodeURIComponent(boardCursor||'all'),relayWait,relayRetryDelay);
@@ -1958,18 +1959,18 @@ const voices=new Set();
 try{soundOn=localStorage.getItem('jialat26-sound')==='1'}catch(e){}
 // Frequency, duration, delay, gain, waveform, optional ending frequency.
 const SOUNDS={
- tap:[[510,.035,0,.028]],
- title:[[523,.15,0,.07],[784,.24,.12,.08]],rules:[[440,.09,0,.065],[660,.18,.10,.075]],
- checkpoint:[[587,.13,0,.075],[784,.21,.12,.09]],
- suspense:[[262,.29,0,.055,'triangle'],[392,.30,.17,.055],[523,.44,.36,.065]],verdict:[[392,.2,0,.075],[587,.28,.16,.092]],
- complete:[[659,.14,0,.085,'triangle'],[784,.16,.14,.086,'triangle'],[1047,.43,.30,.096,'triangle'],[523,.38,.30,.035]],
- warning:[[880,.055,0,.045]],count:[[620,.09,0,.10]],go:[[880,.18,0,.16],[1175,.2,.13,.11]],
- end:[[660,.22,0,.12],[440,.35,.19,.12]],
- test:[[660,.12,0,.10],[880,.18,.14,.12]],
- happy:[[659,.12,0,.10],[784,.12,.13,.10],[1047,.26,.26,.11]],
- organiser:[[659,.18,0,.09],[523,.18,.18,.09],[440,.32,.36,.10]],
- champion:[[523,.13,0,.105,'triangle'],[659,.13,.15,.105,'triangle'],[784,.19,.30,.11,'triangle'],[988,.12,.52,.10,'triangle'],[1047,.67,.68,.12,'triangle'],[523,.54,.68,.038,'sine'],[659,.47,.75,.028,'sine']],
- cheeky:[[392,.11,0,.10,'triangle'],[523,.11,.13,.10,'triangle'],[330,.32,.28,.11,'triangle',660],[880,.18,.65,.09,'triangle']]
+ tap:[[510,.04,0,.043]],
+ title:[[523,.15,0,.14],[784,.24,.12,.16]],rules:[[440,.09,0,.12],[660,.18,.10,.15]],
+ checkpoint:[[587,.13,0,.15],[784,.21,.12,.18]],
+ suspense:[[294,.29,0,.12,'triangle'],[392,.30,.17,.13,'triangle'],[523,.44,.36,.15,'triangle']],verdict:[[392,.2,0,.16],[587,.28,.16,.21]],
+ complete:[[659,.14,0,.21,'triangle'],[784,.16,.14,.22,'triangle'],[1047,.43,.30,.25,'triangle'],[523,.38,.30,.085]],
+ warning:[[880,.064,0,.105]],count:[[620,.10,0,.23]],go:[[880,.18,0,.34],[1175,.2,.13,.25]],
+ end:[[660,.22,0,.28],[440,.35,.19,.31]],
+ test:[[660,.12,0,.14],[880,.18,.14,.17]],
+ happy:[[659,.12,0,.24],[784,.12,.13,.25],[1047,.26,.26,.28]],
+ organiser:[[659,.18,0,.22],[523,.18,.18,.23],[440,.32,.36,.26]],
+ champion:[[523,.13,0,.28,'triangle'],[659,.13,.15,.29,'triangle'],[784,.19,.30,.32,'triangle'],[988,.12,.52,.31,'triangle'],[1047,.67,.68,.38,'triangle'],[523,.54,.68,.112,'sine'],[659,.47,.75,.082,'sine']],
+ cheeky:[[392,.11,0,.23,'triangle'],[523,.11,.13,.24,'triangle'],[330,.32,.28,.27,'triangle',660],[880,.18,.65,.22,'triangle']]
 };
 function audio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx||audioCtx.state==='closed'){audioCtx=new C();audioCtx.onstatechange=updateAudioStatus}return audioCtx}catch(e){return null}}
 function stopCue(){cueToken++;cueBusyUntil=0;for(const v of voices)try{v.g.gain.cancelScheduledValues(audioCtx.currentTime);v.g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.005);v.o.stop(audioCtx.currentTime+.03)}catch(e){}voices.clear()}
@@ -1981,8 +1982,10 @@ async function playCue(kind,enabled){
   for(const [f,d,delay,volume,wave,to] of SOUNDS[kind]){
    const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.025+delay,v={o,g};
    o.type=wave||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d*.85);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-   o.connect(g);g.connect(a.destination);voices.add(v);o.onended=()=>{voices.delete(v);o.disconnect();g.disconnect()};o.start(t);o.stop(t+d+.02)
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.015);
+   if(d>=.09)g.gain.exponentialRampToValueAtTime(volume*.40,t+d*.42);
+   g.gain.exponentialRampToValueAtTime(.0001,t+d);
+   o.connect(g);g.connect(window.JialatAudioOutput?.(a)||a.destination);voices.add(v);o.onended=()=>{voices.delete(v);o.disconnect();g.disconnect()};o.start(t);o.stop(t+d+.02)
   }return true
  }catch(e){return false}
 }
@@ -2723,11 +2726,11 @@ function enterRole(role,fromEntry=true){
 }
 $('H').addEventListener('keydown',advanceResultFocus);
 $('T').ondblclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
-if(window.JialatUI&&JialatUI.build==='36'&&JialatUI.relayRevision==='3'){
+if(window.JialatUI&&JialatUI.build==='37'&&JialatUI.relayRevision==='3'){
 if(!validBoard(S)){S=D();JialatUI.storageFailure()}
 enterRole(ROLE,false);
 JialatUI.ready();
-}else{const title=$('boot-title'),message=$('boot-message');if(title)title.textContent='Some files need updating';if(message)message.textContent='Reload this page from the JIALAT site to load the matching files for Build 36 · relay 3.';document.body.className='landing';}
+}else{const title=$('boot-title'),message=$('boot-message');if(title)title.textContent='Some files need updating';if(message)message.textContent='Reload this page from the JIALAT site to load the matching files for Build 37 · relay 3.';document.body.className='landing';}
 function followRoleLink(){const role=(location.hash.match(/host|tv/)||[''])[0];if(role!==ROLE)enterRole(role,false)}
 window.addEventListener('hashchange',followRoleLink);window.addEventListener('popstate',followRoleLink);
 for(const id of ['tvAudio','tvAudioTests'])$(id).addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$(id).open=false;$(id).querySelector('summary').focus()}});
