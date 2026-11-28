@@ -66,7 +66,7 @@ function rankingsLocked(){
 function playerHome(){
  view="home";
  var finished=!nextGame(),review=selectionNeedsReview();
- var status=review?'Room picking is paused while the host checks corrected results.':S.roomResult?'The host has paused room picking. Your recorded room choice is kept.':'You and your partner can play in any order.';
+ var status=review?'Room picking is paused while the host checks corrected results.':S.roomResult?'The host has paused room picking. Your recorded room choice is kept.':'Waiting for everyone to finish.';
  A.innerHTML=brand("ROOM WARS","trophy")+stageIndicator(S.roomResult?3:revealVisible()&&!review?2:1)+
   '<p class="live"><span id="stat"></span> · <a href="#" id="chg">Change player</a></p><p class="sub" id="syncHelp" hidden></p>'+
   pairDashboard(resultCount())+(finished?'<section class="card journey-wait"><h2>Your games are complete</h2><p>'+status+'</p><p class="sub" id="personal-submission" role="status"></p></section>':'')+
@@ -172,7 +172,7 @@ function completeCompetition(){
   completionTimer=setTimeout(function(){if(view==="complete"&&S.roomResult?.complete)home()},remaining);
   if(view==="complete"&&A.querySelector(".completion-finale"))return;
   view="complete";
-  A.innerHTML='<section class="completion-finale" role="status" style="--finale-offset:'+(remaining-COMPLETION_DURATION)+'ms">'+
+  A.innerHTML='<section class="completion-finale arcade-ceremony" role="status" style="--finale-offset:'+(remaining-COMPLETION_DURATION)+'ms">'+
    '<div class="completion-trophy">'+spr("trophy",12)+'</div>'+
    '<h1>ROOM WARS COMPLETE!</h1><p>5/5 ROOMS SECURED</p></section>';
   if(!cue.played){
@@ -189,7 +189,7 @@ function completeCompetition(){
  view="complete";
  roomResultFocus=false;
  var room=Object.keys(result.claims).find(function(r){return result.claims[r]===pair});
- A.innerHTML='<section class="completion-mission"><h1 id="mission-title" tabindex="-1">MISSION COMPLETE</h1>'+
+ A.innerHTML='<section class="completion-mission arcade-ceremony"><h1 id="mission-title" tabindex="-1">MISSION COMPLETE</h1>'+
   '<p class="completion-placement"><span>Final rank</span><strong>'+ordinalPick(result.order.indexOf(pair))+'</strong></p>'+
   roomTag(result.rooms[room],resultPair(result,pair),"Your confirmed room",room)+'</section>'+
   '<details class="card completion-results" id="completion-results"'+(open?' open':'')+'><summary id="completion-summary">View final results</summary>'+
@@ -240,8 +240,9 @@ function final(){
  }
  if(sameFrame)return;
  var winner=!complete&&step===5||complete;
- A.innerHTML=brand(complete?"Final Rankings":step===0?"Calculating final rankings…":"Ranking Reveal","trophy")+stageIndicator(S.roomResult?.complete?4:S.pick||S.roomResult?3:2)+
-  (winner?'<section class="card win reveal-winner"><p class="journey-label">Winning pair</p><h2>'+esc(cn((S.pick||S.roomResult)?.order[0]??order()[0]))+'</h2></section>':'')+
+ var heading=brand(complete?"Final Rankings":step===0?"Calculating final rankings…":"Ranking Reveal","trophy");
+ A.innerHTML=(step===0&&!complete?'<div class="arcade-ceremony room-reveal-intro">'+heading+'</div>':heading)+stageIndicator(S.roomResult?.complete?4:S.pick||S.roomResult?3:2)+
+  (winner?'<section class="reveal-winner arcade-ceremony"><p class="journey-label">Winning pair</p><h2>'+esc(cn((S.pick||S.roomResult)?.order[0]??order()[0]))+'</h2></section>':'')+
   '<section class="final-order" aria-label="Revealed pairs">'+finalRankRows(step,complete)+'</section>'+
   (complete?'<div class="final-actions">'+(host&&!S.roomResult&&!S.pick?'<button id="begin-picking" class="current-action">Start room picking</button>':'')+
    (host&&!S.pick&&!S.roomResult?'<button class="alt" id="hide-rankings">Hide rankings for everyone</button>':'')+

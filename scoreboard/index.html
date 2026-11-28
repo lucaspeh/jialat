@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="jialat-build" content="31"><meta name="jialat-scoreboard-build" content="31"><meta charset="utf-8"><meta name="robots" content="noindex">
+<html lang="en"><head><meta name="jialat-build" content="32"><meta name="jialat-scoreboard-build" content="32"><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="description" content="Nine Christmas games. One overall champion. S$18 for the winner. Choose the host controls or the TV display.">
@@ -1641,7 +1641,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <link rel="stylesheet" href="../assets/motion.css?v=4.1">
 <link rel="stylesheet" href="../assets/event-title.css?v=2">
 <script src="../assets/event-title.js?v=1"></script>
-<link rel="stylesheet" href="../assets/championship.css?v=3">
+<link rel="stylesheet" href="../assets/championship.css?v=4">
+<link rel="stylesheet" href="../assets/arcade-ceremony.css?v=1">
 </head><body data-page="scoreboard"><section class="boot-state" id="site-boot" aria-labelledby="boot-title"><h1 id="boot-title">Opening JIALAT…</h1><p id="boot-message">The game controls are loading. If this page does not finish opening, reload or return to the main menu.</p><div class="boot-actions"><a href="">Reload page</a><a href="../">Main menu</a></div><noscript><p>JavaScript is required for the live games. Enable JavaScript to open the controls.</p></noscript></section>
 <i id="dot" class="dot"></i>
 <span id="sync" role="status" aria-live="polite"></span>
@@ -1651,8 +1652,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <main id="H"></main>
 <div id="T"><div id="msg"></div><section id="bd" aria-labelledby="th"><div class="board-head"><div><h1 id="th" tabindex="-1"></h1><p id="boardHint"></p></div><button class="tv-return" id="backToClosing" type="button" hidden>Championship summary</button></div><div id="ban" aria-live="polite"></div><div id="rows"></div><div id="lg"><span style="color:var(--l)">1ST · S$18 CASH PRIZE</span><span>2–6 SAFE</span><span>7–9 NEXT YEAR’S ORGANISERS</span><span>10TH · THE JIALAT TROPHY</span></div></section></div>
 <script src="../assets/motion.js?v=4.1"></script>
-<script src="../assets/ui.js?v=31"></script>
-<script src="../assets/reliability.js?v=31"></script>
+<script src="../assets/ui.js?v=32"></script>
+<script src="../assets/reliability.js?v=32"></script>
 <script>
 
 // Connection state is shared by the three apps on this browser. No game data is stored here.
@@ -1728,43 +1729,51 @@ const G=[
 const REVEAL_ORDER=[4,5,6,7,3,8,2,9,10,1];
 const CHAMPION_PRIZE='S$18';
 const ordinal=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
-// The TV guide also serves as the host's agreed judging standard.
+// Short TV briefings, active objectives and detailed host judging guidance.
 const GUIDE=[
 {goal:'Knock all five cotton balls off the cups.',
- steps:['Set five upside-down cups with one cotton ball on each.','On GO, use only the party blower to knock the balls off.','Finish when the fifth ball falls off.'],
- turn:'2 players at a time',win:'Shortest time of all 10',points:'10 to 1 by time',
+ steps:["Set one ball on each of five upside-down cups.", "On GO, use **only the party blower**.", "Stop when the fifth ball falls."],
+ turn:'2 players at a time',win:"Fastest time",points:"10 to 1 by time",
  host:'Give each player the same five-cup setup. Start both on GO and tap Finish separately when each fifth ball falls.'},
 {goal:'Put out the candle without blowing directly.',
- steps:['Hold the edge of a paper plate in your mouth.','On GO, move your head to fan the candle. No direct blowing.','Finish when your candle flame goes out.'],
- turn:'2 players at a time',win:'Shortest time of all 10',points:'10 to 1 by time',
+ brief:"Put out the candle.",
+ steps:["Hold the edge of a paper plate in your mouth.", "On GO, fan by moving your head.", "**No direct blowing.**"],
+ turn:'2 players at a time',win:"Fastest time",points:"10 to 1 by time",
  host:'Use the same candle distance for every player. Light both candles before GO; tap Finish for each flame separately.'},
 {goal:'Land the candy cane in the bottle three times.',
- steps:['Each partner holds one end of the ribbon; the cane hangs between you.','On GO, lower the cane into the bottle, then lift it out.','Finish on the third successful drop. The clock keeps running.'],
- turn:'1 pair at a time',win:'Fastest of 5 pairs',points:'Winning pair 10 each; others 5',
+ brief:'Land the candy cane in the bottle **three times**.',
+ steps:["Hold one ribbon end each, with the cane hanging between you.", "On GO, lower the cane, then lift it out.", "**Keep the clock running** between drops."],
+ turn:'1 pair at a time',win:"Fastest of 5 pairs",points:"Winning pair 10 each; others 5",
  host:'Use the same ribbon and bottle position for every pair. Start on GO; do not reset the clock between successful drops.'},
 {goal:'Extinguish as many of eight tea lights as you can.',
- steps:['Stand in front of eight lit tea lights.','Say “Merry Christmas!” once, in one breath. No separate blowing.','Count the flames that are out after the words.'],
- turn:'1 attempt per person',win:'Highest candle count',points:'Tied counts share points',
+ brief:"Put out the tea lights.",
+ steps:["Start with **eight lit tea lights**.", "Say “Merry Christmas!” once, in **one breath**.", "**No extra blowing.** Count only flames that went out."],
+ turn:'1 attempt per person',win:"Most candles out",points:"10 to 1 · ties share points",
  host:'Relight all eight candles before each attempt. Enter the number out, from 0 to 8. Equal counts share the points for their occupied places.'},
 {goal:'Place the little tree as far past the line as possible.',
- steps:['Both partners keep their feet behind the line.','One reaches to place the tree; the other supports their balance.','Release the tree. Measure its valid placement from the line.'],
- turn:'1 pair at a time',win:'Farthest valid distance',points:'Winning pair 10 each; others 5',
+ brief:"Place the tree farthest past the line.",
+ steps:["Both partners: **feet behind the line**.", "One places the tree; the other supports.", "Let go. The tree must stay put."],
+ turn:'1 pair at a time',win:"Farthest valid distance",points:"Winning pair 10 each; others 5",
  host:'Measure from the line to the nearest edge of the tree base after release. A foot over the line or a tree that does not stay put is invalid; reset and retry.'},
 {goal:'Unroll the entire streamer as fast as possible.',
- steps:['Each player starts with an identical rolled streamer.','On GO, unroll it without tearing or cutting it.','Finish when no part remains rolled.'],
- turn:'2 players at a time',win:'Shortest time of all 10',points:'10 to 1 by time',
+ brief:"Unroll the whole streamer.",
+ steps:["Start with identical rolls.", "Unroll on GO.", "**Do not tear or cut** the streamer."],
+ turn:'2 players at a time',win:"Fastest time",points:"10 to 1 by time",
  host:'Use identical rolls. One observer taps each Finish button. If a streamer tears, give that player a fresh identical roll and restart their timed run.'},
 {goal:'Spin the ribbon from Partner A to Partner B.',
- steps:['Start with the ribbon wrapped loosely around Partner A.','On GO, both partners spin to transfer it. No pulling it by hand.','Finish when the ribbon is fully on Partner B.'],
- turn:'1 pair at a time',win:'Fastest of 5 pairs',points:'Winning pair 10 each; others 5',
+ brief:"Transfer the ribbon from Partner A to B.",
+ steps:["Start with ribbon loosely wrapped around Partner A.", "Both spin on GO. **No pulling by hand.**", "Finish with **all the ribbon on B**."],
+ turn:'1 pair at a time',win:"Fastest of 5 pairs",points:"Winning pair 10 each; others 5",
  host:'Wrap the same length of ribbon loosely around Partner A for each pair. Stop when none remains on A.'},
 {goal:'Land the most ornaments in the basket in 90 seconds.',
- steps:['Carry one ornament between your knees to the basket. No hands.','Drop it in, then tag the next teammate. Keep cycling.','At 90 seconds, count only ornaments inside the basket.'],
- turn:'1 team of 5 at a time',win:'Higher successful count',points:'Winning team 10 each; other 5',
+ brief:"Get ornaments into the basket in **90 seconds**.",
+ steps:["Carry **one ornament between your knees**. No hands.", "Drop it, then tag the next teammate and keep cycling.", "At time, count **only ornaments in the basket**."],
+ turn:'1 team of 5 at a time',win:"Most ornaments in the basket",points:"Winning team 10 each; other 5",
  host:'Keep the start line and basket distance identical. A missed drop scores zero; tag the next teammate and keep cycling until time.'},
 {goal:'Balance the most cups on your teammate in 60 seconds.',
- steps:['Choose one teammate to be the Christmas tree.','The other four stack cups on them until the timer ends.','At 60 seconds, count only cups still balanced without help.'],
- turn:'1 team of 5 at a time',win:'Higher cup count',points:'Winning team 10 each; other 5',
+ brief:"Stack cups on a teammate in **60 seconds**.",
+ steps:["Choose one teammate as the tree.", "The other four stack cups.", "At time, **hands away**. Count cups still balanced."],
+ turn:'1 team of 5 at a time',win:"Most cups still balanced",points:"Winning team 10 each; other 5",
  host:'Give both teams the same cups and space. Cups that fall or are being held in place at the buzzer do not count.'}
 ];
 // ---- pixel sprites ----
@@ -1842,7 +1851,7 @@ function requestBoardControl(takeover=false){
  if(ROLE!=='host'||localHostBlocked)return;boardTakeover=takeover;boardAuthorized=false;boardNonce=boardToken();clearTimeout(boardProbeTimer);
  if(!streamOpen){conn();return}
  status('','Checking TV host control…');boardControl('host',{host:hostIdentity,nonce:boardNonce,target:boardTV,takeover});
- boardProbeTimer=setTimeout(()=>{if(!boardAuthorized&&ROLE==='host')status('bad','TV not responding. Check both screens show Build 31. Your changes are saved here.')},20000);
+ boardProbeTimer=setTimeout(()=>{if(!boardAuthorized&&ROLE==='host')status('bad','TV not responding. Check both screens show Build 32. Your changes are saved here.')},20000);
 }
 function announceBoardDisplay(){
  if(!displayAnnouncementPending||!streamOpen||document.hidden)return;
@@ -1914,7 +1923,7 @@ function poll(confirmPending=false){if(pollTask)return confirmPending===true?pol
 // Later relay timestamps also work when the same TV reconnects without a new handshake.
 let liveRevealStream=false;
 function conn(){
- if(!window.JialatUI||JialatUI.build!=='31'||!ROLE||ROLE==='host'&&localHostBlocked)return;
+ if(!window.JialatUI||JialatUI.build!=='32'||!ROLE||ROLE==='host'&&localHostBlocked)return;
  if(relayWait()>0){if(stream)stream.close();streamOpen=false;clearInterval(pollTimer);pollTimer=relayLater(()=>{pollTimer=null;conn()},relayWait());status('bad',relayWaitLabel());return}
  status('','Connecting…');if(stream)stream.close();streamOpen=false;boardAuthorized=false;boardControlSince=0;boardNonce='';
  try{stream=JialatUI.relayStream(URL_+'/sse?since='+encodeURIComponent(boardCursor||'all'),relayWait,relayRetryDelay);
@@ -1951,7 +1960,8 @@ try{soundOn=localStorage.getItem('jialat26-sound')==='1'}catch(e){}
 const SOUNDS={
  tap:[[510,.035,0,.028]],
  title:[[523,.15,0,.07],[784,.24,.12,.08]],rules:[[440,.09,0,.065],[660,.18,.10,.075]],
- checkpoint:[[587,.13,0,.075],[784,.21,.12,.09]],verdict:[[392,.2,0,.075],[587,.28,.16,.092]],
+ checkpoint:[[587,.13,0,.075],[784,.21,.12,.09]],
+ suspense:[[262,.29,0,.055,'triangle'],[392,.30,.17,.055],[523,.44,.36,.065]],verdict:[[392,.2,0,.075],[587,.28,.16,.092]],
  complete:[[659,.14,0,.085,'triangle'],[784,.16,.14,.086,'triangle'],[1047,.43,.30,.096,'triangle'],[523,.38,.30,.035]],
  warning:[[880,.055,0,.045]],count:[[620,.09,0,.10]],go:[[880,.18,0,.16],[1175,.2,.13,.11]],
  end:[[660,.22,0,.12],[440,.35,.19,.12]],
@@ -2048,13 +2058,14 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 function tvRevealStep(live){
- const next={mode:S.m[0],step:Number(S.m[1]||0),id:S.revealId||0,spot:!!S.spotlight,turn:activeGameplay()?.id||''};
+ const next={mode:S.m[0],step:Number(S.m[1]||0),id:S.revealId||0,spot:!!S.spotlight,turn:activeGameplay()?.id||'',sealed:awaitingFinalReveal()};
  const old=tvLastFrame;tvLastFrame=next;updateTvAudio();
  if(!old||old.mode!==next.mode||old.id!==next.id||old.step!==next.step||
-   old.spot!==next.spot||old.turn!==next.turn)clearTimeout(tvCueTimeout);
+   old.spot!==next.spot||old.turn!==next.turn||old.sealed!==next.sealed)clearTimeout(tvCueTimeout);
  if(old&&(next.mode!=='rev'&&old.mode==='rev'||next.id!==old.id||next.step<old.step))stopCue();
  const changed=old&&(next.mode!==old.mode||next.step!==old.step||next.id!==old.id);
- if(live&&changed&&!next.turn){
+ if(live&&old&&next.sealed&&!old.sealed)tvCue('suspense');
+ else if(live&&changed&&!next.turn&&!next.sealed){
   if(next.mode==='idle')tvCue('title');
   if(next.mode==='rules')tvCue('rules');
   if(next.mode==='board')tvCue('checkpoint');
@@ -2427,7 +2438,7 @@ function showSpotlight(rank,animate){
  const who=stand(9)[rank-1],msg=$('msg');
  let card=msg.querySelector('.spot-card');
  if(!card||card.dataset.rank!==String(rank)){
-  msg.innerHTML=`<section class="spot-card" data-rank="${rank}"><div class="spot-icon" aria-hidden="true">${spr('trophy',14)}</div>
+  msg.innerHTML=`<section class="spot-card arcade-ceremony" data-rank="${rank}"><div class="spot-icon" aria-hidden="true">${spr('trophy',14)}</div>
    <p class="spot-rank">${rank===10?'10th place · The Jialat Trophy':'1st place · Champion'}</p>
    <h1 class="spot-name"></h1>${rank===1?`<div class="spot-prize">${cashPrizeIcon()}<span>Cash prize</span></div>`:'<p class="trophy-message">The most memorable tenth place of the year.</p>'}</section>`;
   card=msg.firstElementChild;
@@ -2439,11 +2450,12 @@ function showSpotlight(rank,animate){
   window.JialatMotion?.burst(msg,rank===1?'grand':'stage');
  }
 }
+function awaitingFinalReveal(){return S.m[0]==='board'&&S.m[1]>=9&&allDone()&&!S.finalShown}
 function championshipComplete(){return S.m[0]==='rev'&&S.m[1]===10&&!S.spotlight}
 function showClosing(entrance){
  const standings=stand(9);
  const name=place=>nm(standings[place-1].i);
- $('msg').innerHTML=`<section class="closing-championship" aria-labelledby="championshipTitle">
+ $('msg').innerHTML=`<section class="closing-championship arcade-ceremony" aria-labelledby="championshipTitle">
   <p class="closing-brand">JIALAT CHRISTMAS 2026</p>
   <h1 id="championshipTitle" tabindex="-1">CHAMPIONSHIP COMPLETE</h1>
   <div class="closing-champion"><div class="closing-icon" aria-hidden="true">${spr('trophy',18)}</div><div><p>CHAMPION</p><h2>${name(1)}</h2><span class="closing-prize">${cashPrizeIcon()} <span>Cash prize</span></span></div></div>
@@ -2461,7 +2473,7 @@ $('backToClosing').onclick=()=>{tvClosingRanks=false;tv(false);$('championshipTi
 const PLAY_REMINDER=[
  'Use only the party blower. Finish when all five cotton balls fall.',
  'Fan with the plate held in your mouth. No direct blowing.',
- 'Hold one ribbon end each. Lower, lift and repeat three times without resetting the clock.',
+ 'Hold one ribbon end each, with the cane hanging between you. Lower, lift and repeat three times without resetting the clock.',
  'Say “Merry Christmas!” once, in one breath. Count the flames that go out.',
  'Both partners keep their feet behind the line. Release the tree before measuring to its base.',
  'Unroll the entire streamer without tearing or cutting it.',
@@ -2541,9 +2553,10 @@ function tickTvGameplay(fresh){
  }
  tvCountdownAudio(c,f,fresh,now)
 }
+function briefingText(value){return value.split('**').map((part,index)=>index%2?'<strong>'+esc(part)+'</strong>':esc(part)).join('')}
 function tv(animate,live=false){
  const m=S.m,rev=m[0]==='rev',rank=rev&&m[1]>0?REVEAL_ORDER[m[1]-1]:null;
- const complete=championshipComplete(),spot=rev&&S.spotlight&&(rank===1||rank===10),sealed=m[0]==='board'&&m[1]>=9&&allDone()&&!S.finalShown;
+ const complete=championshipComplete(),spot=rev&&S.spotlight&&(rank===1||rank===10),sealed=awaitingFinalReveal();
  if(!complete)tvClosingRanks=false;
  const closing=complete&&!tvClosingRanks;
  const board=!sealed&&!spot&&!closing&&(m[0]==='board'||rev),clock=activeGameplay(),msg=$('msg');
@@ -2552,6 +2565,7 @@ function tv(animate,live=false){
  const lineup=clock?JSON.stringify([S.nm,playSlots(clock).map(i=>value(clock.g,i))]):closing||m[0]==='rules'?JSON.stringify(S.nm):'';
  $('backToClosing').hidden=!complete||!tvClosingRanks;
  $('bd').classList.toggle('reveal-board',rev&&!complete);
+ $('bd').classList.toggle('reveal-intro',rev&&m[1]===0);
  $('bd').style.display=board?'flex':'none';
  msg.style.display=board?'none':'';
  if(changed){
@@ -2567,21 +2581,31 @@ function tv(animate,live=false){
   tvScreen=screen;
   tvLineup=lineup;
   if(closing){showClosing(live&&changed&&previousScreen==='spot:'+S.revealId+':1')}
-  else if(sealed){$('msg').innerHTML=`<div class="bob">${spr('screen',8)}</div><h1>ALL NINE GAMES COMPLETE</h1><div class="tag">THE FINAL REVEAL IS COMING</div>`}
+  else if(sealed){
+   msg.innerHTML=`<section class="games-complete arcade-ceremony" aria-labelledby="games-complete-title">
+    <div class="games-complete-art" aria-hidden="true">${spr('screen',16)}</div>
+    <h1 id="games-complete-title">ALL NINE <br>GAMES COMPLETE</h1>
+    <p class="ceremony-caption">THE FINAL REVEAL IS NEXT</p>
+   </section>`;
+   if(live&&previousScreen){
+    window.JialatMotion?.play(msg.querySelector('.games-complete-art'),'reveal');
+    window.JialatMotion?.play($('games-complete-title'),'finale',{delay:130});
+   }
+  }
   else if(clock){drawTvGameplay(clock,live);return}
-  else if(m[0]=='rules'){const x=G[m[1]],a=GUIDE[m[1]],kind={s:'SOLO',p:'PAIRS',t:'TEAMS OF FIVE'}[x.t];
+  else if(m[0]=='rules'){const x=G[m[1]],a=GUIDE[m[1]],kind={s:'SOLO',p:'PAIR',t:'TEAM'}[x.t];
   msg.dataset.gameType=x.t;
-  msg.innerHTML=`<header class="guide-intro"><div class="game-kicker"><span class="level-number">GAME ${String(m[1]+1).padStart(2,'0')} <span>/ 09</span></span><span class="tag">${kind}</span></div><h1>${esc(x.n)}</h1><p class="guideGoal">${esc(a.goal)}</p></header>
+  msg.innerHTML=`<header class="guide-intro"><div class="game-kicker"><span class="level-number">GAME ${String(m[1]+1).padStart(2,'0')} <span>/ 09</span></span><span class="tag">${kind}</span></div><h1>${esc(x.n)}</h1><p class="guideGoal">${briefingText(a.brief||a.goal)}</p></header>
   <div class="guide-demo">${scene(m[1])}</div>
   <section class="guide-instructions" aria-label="How to play">
-   <ol class="guideSteps">${a.steps.map((step,i)=>`<li class="guideStep"><b>0${i+1}</b><span>${esc(step)}</span></li>`).join('')}</ol>
+   <ol class="guideSteps">${a.steps.map((step,i)=>`<li class="guideStep"><b>0${i+1}</b><span>${briefingText(step)}</span></li>`).join('')}</ol>
    </section>
    <div class="guideFacts"><div class="guideFact"><b>PLAY</b>${esc(a.turn)}</div><div class="guideFact"><b>WIN BY</b>${esc(a.win)}</div><div class="guideFact"><b>POINTS</b>${esc(a.points)}</div></div>
   ${x.u?`<section class="guide-lineup" aria-label="Player lineup"><h2 class="sm">${x.t=='p'?'PAIR LINEUP':'TEAM LINEUP'}</h2><div class="gr">${x.u.map((u,k)=>`<div class="gb">${x.t=='t'?'<b>TEAM '+'AB'[k]+'</b>':'<b>PAIR '+(k+1)+'</b>'}${u.map(p=>nm(p-1)).join(x.t=='t'?' · ':' &amp; ')}</div>`).join('')}</div></section>`:''}`}
   else if(!msg.querySelector('.event-title'))msg.innerHTML=window.JialatEventTitle();
-  if(changed&&(sealed||m[0]==='rules')){
+  if(changed&&m[0]==='rules'){
    msg.classList.add('arcade-sweep');
-   window.JialatMotion?.play(msg.querySelector('h1'),sealed?'finale':'reveal');
+   window.JialatMotion?.play(msg.querySelector('h1'),'reveal');
    window.JialatMotion?.play(msg.querySelector('.level-number'),'enter',{delay:90});
   }
   return
@@ -2681,11 +2705,11 @@ function enterRole(role,fromEntry=true){
 }
 $('H').addEventListener('keydown',advanceResultFocus);
 $('T').ondblclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
-if(window.JialatUI&&JialatUI.build==='31'&&JialatUI.relayRevision==='3'){
+if(window.JialatUI&&JialatUI.build==='32'&&JialatUI.relayRevision==='3'){
 if(!validBoard(S)){S=D();JialatUI.storageFailure()}
 enterRole(ROLE,false);
 JialatUI.ready();
-}else{const title=$('boot-title'),message=$('boot-message');if(title)title.textContent='Some files need updating';if(message)message.textContent='Reload this page from the JIALAT site to load the matching files for Build 31 · relay 3.';document.body.className='landing';}
+}else{const title=$('boot-title'),message=$('boot-message');if(title)title.textContent='Some files need updating';if(message)message.textContent='Reload this page from the JIALAT site to load the matching files for Build 32 · relay 3.';document.body.className='landing';}
 function followRoleLink(){const role=(location.hash.match(/host|tv/)||[''])[0];if(role!==ROLE)enterRole(role,false)}
 window.addEventListener('hashchange',followRoleLink);window.addEventListener('popstate',followRoleLink);
 for(const id of ['tvAudio','tvAudioTests'])$(id).addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$(id).open=false;$(id).querySelector('summary').focus()}});
