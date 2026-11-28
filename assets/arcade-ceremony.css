@@ -1,0 +1,149 @@
+/* Frameless stages share palette, type depth and light across the three activities. */
+.arcade-ceremony {
+  --ceremony-gold:#ffe3a2;
+  --ceremony-ivory:#fff0d1;
+  --ceremony-caption:#e4c58a;
+  --ceremony-depth:0 .055em #694c29;
+  --ceremony-light:radial-gradient(ellipse at center,#b8954820,transparent 66%);
+}
+.ceremony-caption {
+  margin:0;
+  color:var(--ceremony-caption);
+  letter-spacing:.14em;
+  line-height:1.3;
+}
+
+/* Scoreboard: anticipation, followed by the two spotlights and closing honours. */
+[data-page="scoreboard"].tv #msg.sealed,
+[data-page="scoreboard"].tv #msg.championship-end,
+[data-page="scoreboard"].tv #msg.spotlight,
+[data-page="scoreboard"].tv #msg.spotlight.champion {
+  background:#0a0a0a;
+}
+.games-complete {
+  width:100%;
+  display:grid;
+  justify-items:center;
+  gap:clamp(12px,3vh,66px);
+  padding:clamp(12px,8vh,170px) 0;
+  background:var(--ceremony-light);
+}
+.games-complete-art svg {
+  display:block;
+  width:clamp(100px,min(27vh,55vw),580px);
+  height:auto;
+  filter:drop-shadow(0 .12em #5f4126);
+}
+[data-page="scoreboard"].tv #games-complete-title {
+  margin:0;
+  color:var(--ceremony-gold);
+  font-size:calc(clamp(28px,min(9vh,9vw),195px) * var(--display-text-scale));
+  line-height:1.02;
+  text-shadow:var(--ceremony-depth);
+}
+.games-complete .ceremony-caption {
+  font-size:calc(clamp(14px,2.5vh,51px) * var(--display-text-scale));
+}
+[data-page="scoreboard"].tv #bd.reveal-board {
+  background:radial-gradient(ellipse at 50% 0%,#1c1710,#0a0a0a 60%);
+}
+[data-page="scoreboard"].tv #bd.reveal-intro {
+  background:radial-gradient(ellipse at 50% 3%,#211911,#0a0a0a 56%);
+}
+[data-page="scoreboard"].tv #bd.reveal-intro #th {
+  color:#ffe3a2;
+  text-shadow:0 .055em #694c29;
+}
+[data-page="scoreboard"].tv #msg.spotlight .spot-card {
+  width:100%;
+  padding-block:clamp(12px,8vh,170px);
+  background:var(--ceremony-light);
+}
+[data-page="scoreboard"].tv #msg.spotlight.trophy .spot-card {
+  --ceremony-light:radial-gradient(ellipse at center,#bc614526,transparent 62%);
+}
+[data-page="scoreboard"].tv #msg.spotlight .spot-name {
+  color:var(--ceremony-ivory);
+  text-shadow:var(--ceremony-depth);
+}
+[data-page="scoreboard"].tv #msg.spotlight .spot-icon svg {
+  width:clamp(82px,23vh,470px);
+}
+[data-page="scoreboard"].tv #msg.spotlight.champion .spot-card {
+  --ceremony-light:radial-gradient(ellipse at center,#c79d4140,transparent 70%);
+}
+.spot-rank::before,.spot-rank::after { content:none; }
+.spot-prize { border:0; }
+.closing-championship.arcade-ceremony {
+  background:radial-gradient(ellipse at 34% 54%,#b8954820,transparent 65%);
+}
+[data-page="scoreboard"].tv #championshipTitle {
+  color:var(--ceremony-gold);
+  text-shadow:var(--ceremony-depth);
+}
+.closing-honours > div { background:#141210; }
+
+/* After 18 Years: the wheel remains the cabinet. Its announcement is frameless. */
+body[data-page="presentation"].tv:not(.show-event-title) {
+  background:radial-gradient(ellipse at 31% 47%,#1c1711,#0a0a0a 70%);
+}
+body[data-page="presentation"].tv .result.arcade-ceremony {
+  border:0;
+  background:var(--ceremony-light);
+}
+body[data-page="presentation"].tv .result.arcade-ceremony h2 {
+  color:var(--ceremony-ivory);
+  text-shadow:var(--ceremony-depth);
+}
+body[data-page="presentation"].tv .result.arcade-ceremony .eyebrow {
+  color:var(--ceremony-caption);
+}
+body[data-page="presentation"].tv .result.arcade-ceremony:not(.has-winner) {
+  --ceremony-light:none;
+}
+body[data-page="presentation"].tv.draw-complete .result.arcade-ceremony {
+  text-align:center;
+}
+body[data-page="presentation"].tv.draw-complete .completion-emblem {
+  width:clamp(62px,18vh,370px);
+  height:clamp(80px,24vh,475px);
+}
+body[data-page="presentation"].tv .order-panel {
+  border:1px solid #685639;
+  background:#141210;
+  box-shadow:none;
+}
+
+/* Room Wars: suspense and an unboxed win, preserving the room key as a panel. */
+.room-reveal-intro {
+  padding-block:clamp(12px,4vh,34px);
+  background:var(--ceremony-light);
+}
+.room-reveal-intro .brand h1,.completion-finale h1,.completion-mission h1 {
+  color:var(--ceremony-gold);
+  text-shadow:var(--ceremony-depth);
+}
+.reveal-winner.arcade-ceremony {
+  margin:12px 0;
+  padding:10px 8px;
+  border:0;
+  box-shadow:none;
+  background:var(--ceremony-light);
+}
+.reveal-winner.arcade-ceremony h2 { color:var(--ceremony-ivory); }
+.completion-finale.arcade-ceremony,.completion-mission.arcade-ceremony {
+  border:0;
+  background:var(--ceremony-light);
+}
+.completion-finale::before { content:none; }
+.completion-finale .completion-trophy {
+  width:auto;
+  height:auto;
+  margin-bottom:clamp(16px,4vh,36px);
+  background:none;
+}
+.completion-finale .completion-trophy svg {
+  width:clamp(120px,42vw,190px);
+  height:auto;
+}
+.completion-mission.arcade-ceremony { padding-inline:clamp(8px,3vw,24px); }
