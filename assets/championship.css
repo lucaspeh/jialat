@@ -209,8 +209,8 @@
 }
 
 .rank-pop {
-  --rank-accent:#9be5bf;
-  --rank-light:#193a2d;
+  --rank-accent:#ffe3a2;
+  --rank-light:#342819;
   position:absolute;
   z-index:4;
   inset:0;
@@ -219,7 +219,11 @@
   background:#08080785;
   pointer-events:none;
 }
-.rank-pop.organiser {
+.rank-pop.is-outcome {
+  --rank-accent:#9be5bf;
+  --rank-light:#193a2d;
+}
+.rank-pop.is-outcome.organiser {
   --rank-accent:#ffc397;
   --rank-light:#412719;
 }
@@ -234,8 +238,10 @@
 }
 .rank-pop-card p {
   margin:0;
-  color:var(--rank-accent);
-  letter-spacing:.12em;
+  color:#ffe3a2;
+  font-size:1.35em;
+  font-weight:700;
+  letter-spacing:.10em;
 }
 .rank-pop-card h2 {
   margin:.18em 0;
@@ -245,21 +251,29 @@
   text-shadow:0 .055em #593f28;
 }
 .rank-pop-card strong {
+  display:block;
+  visibility:hidden;
   color:var(--rank-accent);
-  font-size:1.25em;
+  font-size:1.45em;
   letter-spacing:.08em;
 }
+.rank-pop.is-outcome strong { visibility:visible; }
 @media (prefers-reduced-motion:no-preference) {
   .rank-pop { animation:rank-pop-veil var(--rank-pop-duration) linear both; }
   .rank-pop-card { animation:rank-pop-card var(--rank-pop-duration) var(--motion-ease) both; }
+  .rank-pop.is-outcome strong { animation:rank-pop-outcome 160ms var(--motion-ease) both; }
+}
+@keyframes rank-pop-outcome {
+  from { opacity:0; transform:translateY(4px); }
+  to { opacity:1; transform:none; }
 }
 @keyframes rank-pop-veil {
   0%,100% { opacity:0; }
-  15%,80% { opacity:1; }
+  9%,88% { opacity:1; }
 }
 @keyframes rank-pop-card {
   0% { transform:translateY(10px) scale(.94); }
-  18%,80% { transform:none; }
+  11%,88% { transform:none; }
   100% { transform:translateY(-5px) scale(.98); }
 }
 
