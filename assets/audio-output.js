@@ -1,4 +1,4 @@
-/* Shared peak protection. Normal cues pass through at unity gain. */
+/* Shared master bus: level, compression for strong cues, then a soft peak ceiling. */
 (function () {
   'use strict';
   const outputs = new WeakMap();
@@ -12,10 +12,24 @@
   }
   window.JialatAudioOutput = function (context) {
     if (!outputs.has(context)) {
-      const output = context.createWaveShaper();
-      output.curve = curve;
-      output.connect(context.destination);
-      outputs.set(context, output);
+      const master = context.createGain();
+      master.gain.value = 1.32;
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = -9;
+      compressor.knee.value = 5;
+      compressor.ratio.value = 4;
+      compressor.attack.value = .003;
+      compressor.release.value = .085;
+      // Leave headroom after the compressor’s makeup gain.
+      const trim = context.createGain();
+      trim.gain.value = .79;
+      const ceiling = context.createWaveShaper();
+      ceiling.curve = curve;
+      master.connect(compressor);
+      compressor.connect(trim);
+      trim.connect(ceiling);
+      ceiling.connect(context.destination);
+      outputs.set(context, master);
     }
     return outputs.get(context);
   };
